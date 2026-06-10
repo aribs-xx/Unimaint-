@@ -69,4 +69,41 @@ const deleteUser = async (req, res) => {
   }
 };
 
-module.exports = { getAllUsers, createUser, toggleUser, deleteUser };
+// GET /api/users/porters — fetch all active porters for student assignment
+const getPorters = async (req, res) => {
+  try {
+    const porters = await User.find({ role: 'porter', isActive: true })
+      .select('fullName email')
+      .sort({ fullName: 1 });
+    return success(res, { porters });
+  } catch (err) {
+    return error(res, 'Failed to fetch porters');
+  }
+};
+
+// GET /api/users/staff-code — view current staff registration code
+const getStaffCode = async (req, res) => {
+  const code = process.env.STAFF_REGISTRATION_CODE || 'Not set';
+  return success(res, { code });
+};
+
+// PATCH /api/users/staff-code — update staff registration code
+const updateStaffCode = async (req, res) => {
+  try {
+    const { code } = req.body;
+    if (!code || code.trim().length < 4) {
+      return error(res, 'Code must be at least 4 characters', 400);
+    }
+    // Update in memory (persists until server restart)
+    // For permanent change, update the .env file manually
+    process.env.STAFF_REGISTRATION_CODE = code.trim();
+    return success(res, { code: code.trim() }, 'Staff registration code updated successfully');
+  } catch (err) {
+    return error(res, 'Failed to update code');
+  }
+};
+
+module.exports = {
+  getAllUsers, createUser, toggleUser, deleteUser,
+  getPorters, getStaffCode, updateStaffCode
+};

@@ -31,7 +31,20 @@ export default function Login() {
 };
 
   return (
-    <div className="min-h-screen grid md:grid-cols-2">
+    <div className="min-h-screen grid md:grid-cols-2 relative">
+  {/* Watermark background */}
+  <div
+    className="fixed inset-0 pointer-events-none z-0"
+    style={{
+      backgroundImage: 'url(/mtu2.jpg)',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      opacity: 0.15,
+    }}
+  />
+     <div className="contents relative z-10">
+  </div>  
       {/* Left panel */}
       <div className="hidden md:flex flex-col justify-between bg-[#f9faf7] border-r border-green-100 p-10">
         <div className="flex items-center gap-2">

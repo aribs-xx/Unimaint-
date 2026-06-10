@@ -22,11 +22,33 @@ const HOSTEL_INBOX_STATUS = {
 
 const getHostelInbox = async (req, res) => {
   try {
-    const status = HOSTEL_INBOX_STATUS[req.user.role];
+    const statusMap = {
+      porter:      'pending',
+      head_porter: 'porter_approved',
+      super_admin: 'head_porter_approved',
+    };
+    const status = statusMap[req.user.role];
     if (!status) return error(res, 'Not authorized', 403);
-    const reports = await HostelReport.find({ status })
+
+    let query = { status };
+
+    // Porters only see reports assigned to them OR unassigned reports
+    if (req.user.role === 'porter') {
+      query = {
+        status,
+        $or: [
+          { assignedPorter: req.user.id },
+          { assignedPorter: null },
+          { assignedPorter: { $exists: false } },
+        ]
+      };
+    }
+
+    const reports = await HostelReport.find(query)
       .populate('student', 'fullName email hostelBlock roomNumber')
+      .populate('assignedPorter', 'fullName email')
       .sort({ createdAt: -1 });
+
     return success(res, { reports });
   } catch (err) {
     return error(res, 'Failed to fetch inbox');

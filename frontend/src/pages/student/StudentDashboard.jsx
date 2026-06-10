@@ -84,7 +84,7 @@ const defaultConditions = () =>
 export default function StudentDashboard() {
   const [tab, setTab]     = useState('new');
  const [form, setForm] = useState({
-  gender: '', hostelBlock: '', roomNumber: '', description: '',
+  gender: '', hostelBlock: '', roomNumber: '', description: '', assignedPorter: ''
 });
   const [conditions, setConditions] = useState(defaultConditions());
   const [reports, setReports]       = useState([]);
@@ -102,6 +102,13 @@ export default function StudentDashboard() {
   };
 
   useEffect(() => { if (tab === 'history') fetchReports(); }, [tab]);
+  const [porters, setPorters] = useState([]);
+
+  useEffect(() => {
+  api.get('/users/porters')
+    .then(res => setPorters(res.data.data.porters))
+    .catch(() => {}); // silently fail if no porters yet
+  }, []);
 
   const setCondition = (facility, value) => {
     setConditions(prev => ({ ...prev, [facility]: value }));
@@ -134,9 +141,10 @@ export default function StudentDashboard() {
         hostelBlock: form.hostelBlock,
         roomNumber:  form.roomNumber,
         checklistItems,
+        assignedPorter: form.assignedPorter || null,
       });
       setSubmitted(true);
-      setForm({ gender: '', hostelBlock: '', roomNumber: '', description: '' });
+      setForm({ gender: '', hostelBlock: '', roomNumber: '', description: '', assignedPorter: '' });
       setConditions(defaultConditions());
     } catch (err) {
       setError(err.response?.data?.message || 'Submission failed. Please try again.');
@@ -293,6 +301,30 @@ export default function StudentDashboard() {
               {/* Room details */}
 <div className="bg-white border border-gray-100 rounded-xl p-4 mb-4">
   <p className="text-xs font-medium text-gray-700 mb-3">Room details</p>
+
+  {/* Assign to porter */}
+<div className="mb-3">
+  <label className="text-xs text-green-700 font-medium block mb-1">
+    Assign to porter (optional)
+  </label>
+  {porters.length === 0 ? (
+    <p className="text-xs text-gray-400 italic">No porters available in the system yet.</p>
+  ) : (
+    <select value={form.assignedPorter}
+      onChange={e => setForm({ ...form, assignedPorter: e.target.value })}
+      className="w-full h-9 border border-green-200 rounded-lg px-3 text-xs focus:outline-none focus:border-green-600 bg-white">
+      <option value="">Any available porter</option>
+      {porters.map(porter => (
+        <option key={porter._id} value={porter._id}>
+          {porter.fullName}
+        </option>
+      ))}
+    </select>
+  )}
+  <p className="text-xs text-gray-400 mt-1">
+    If you leave this blank, the report will be visible to all porters.
+  </p>
+</div>
 
   {/* Gender selection */}
   <div className="mb-3">

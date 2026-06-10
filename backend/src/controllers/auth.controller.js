@@ -21,6 +21,18 @@ const register = async (req, res) => {
       return error(res, 'This role must be created by a system administrator', 403);
     }
 
+    // Staff must provide the correct registration code
+    if (role === 'staff') {
+  const { registrationCode } = req.body;
+  const validCode = process.env.STAFF_REGISTRATION_CODE;
+  if (!registrationCode) {
+    return error(res, 'A staff registration code is required to register as staff.', 400);
+    }
+  if (registrationCode.trim() !== validCode) {
+    return error(res, 'Invalid staff registration code. Please contact your administrator.', 403);
+    }
+  }
+
     const existing = await User.findOne({ email: email.toLowerCase() });
     if (existing) return error(res, 'Email already registered', 409);
 

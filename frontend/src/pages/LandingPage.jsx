@@ -3,7 +3,21 @@ import { useNavigate } from 'react-router-dom';
 export default function LandingPage() {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white relative">
+  {/* Watermark background */}
+  <div
+    className="fixed inset-0 pointer-events-none z-0"
+    style={{
+      backgroundImage: 'url(/mtu.jpg)',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      opacity: 0.15,
+    }}
+  />
+  {/* All existing content wrapped in relative z-10 */}
+  <div className="relative z-10">
+  </div> {/* closes min-h-screen */}
       {/* Navbar */}
       <nav className="flex items-center justify-between px-8 py-4 border-b border-green-100">
         <div className="flex items-center gap-2">

@@ -108,6 +108,32 @@ export default function UserManagement() {
     return matchSearch && matchRole;
   });
 
+  const [staffCode, setStaffCode]       = useState('');
+const [newCode, setNewCode]           = useState('');
+const [codeLoading, setCodeLoading]   = useState(false);
+const [showStaffCode, setShowStaffCode] = useState(false);
+
+useEffect(() => {
+  api.get('/users/staff-code')
+    .then(res => setStaffCode(res.data.data.code))
+    .catch(() => {});
+}, []);
+
+const handleUpdateCode = async () => {
+  if (!newCode.trim()) return;
+  setCodeLoading(true);
+  try {
+    await api.patch('/users/staff-code', { code: newCode });
+    setStaffCode(newCode);
+    setNewCode('');
+    showToast('Staff registration code updated!', 'success');
+  } catch (err) {
+    showToast('Failed to update code', 'error');
+  } finally {
+    setCodeLoading(false);
+  }
+};
+
   // Group users by role for stats
   const roleCounts = ROLES.reduce((acc, r) => {
     acc[r.value] = users.filter(u => u.role === r.value).length;
@@ -117,6 +143,44 @@ export default function UserManagement() {
   return (
     <div className="flex-1 overflow-y-auto p-6">
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast}/>}
+
+    {/* Staff Registration Code Card */}
+<div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
+  <div className="flex items-center justify-between mb-3">
+    <div className="flex items-center gap-2">
+      <span className="text-lg">🔐</span>
+      <div>
+        <p className="text-xs font-medium text-amber-800">Staff registration code</p>
+        <p className="text-xs text-amber-600">Share this code only with legitimate staff members</p>
+      </div>
+    </div>
+    <div className="flex items-center gap-2">
+      <span className={`font-mono text-sm font-bold tracking-widest ${showStaffCode ? 'text-amber-800' : 'text-amber-200 bg-amber-200 rounded px-1 select-none'}`}>
+        {showStaffCode ? staffCode : '••••••••••••'}
+      </span>
+      <button onClick={() => setShowStaffCode(!showStaffCode)}
+        className="text-amber-500 hover:text-amber-700 text-sm">
+        {showStaffCode ? '🙈' : '👁'}
+      </button>
+      {showStaffCode && (
+        <button
+          onClick={() => { navigator.clipboard.writeText(staffCode); showToast('Code copied!', 'success'); }}
+          className="text-xs bg-amber-100 text-amber-700 border border-amber-300 px-2 py-1 rounded-lg hover:bg-amber-200">
+          Copy
+        </button>
+      )}
+    </div>
+  </div>
+  <div className="flex gap-2">
+    <input value={newCode} onChange={e => setNewCode(e.target.value)}
+      placeholder="Enter new code to update..."
+      className="flex-1 h-8 border border-amber-300 rounded-lg px-3 text-xs focus:outline-none focus:border-amber-500 bg-white"/>
+    <button onClick={handleUpdateCode} disabled={codeLoading || !newCode.trim()}
+      className="text-xs bg-amber-500 hover:bg-amber-600 text-white px-4 py-1.5 rounded-lg disabled:opacity-50 transition-colors">
+      {codeLoading ? 'Updating...' : 'Update code'}
+    </button>
+  </div>
+</div>
 
       {/* Stats row */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
